@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Just for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cormorant Garamond',serif;background:#4a0e22;color:#f3e3c3;min-height:100vh}
+.screen{display:none;min-height:100vh;padding:24px 16px;flex-direction:column;align-items:center}
+.screen.active{display:flex}
+#lock{justify-content:center;text-align:center;background:linear-gradient(#5a1029,#2e0715)}
+.envelope{width:130px;height:90px;border:2px solid #d9b77a;border-radius:8px;background:#6d1530;position:relative;margin-bottom:28px}
+.envelope:before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49%,#d9b77a 50%,transparent 51%),linear-gradient(to bottom left,transparent 49%,#d9b77a 50%,transparent 51%)}
+.small{letter-spacing:4px;font-size:14px;text-transform:uppercase;opacity:.8}
+.script{font-family:'Dancing Script',cursive;font-size:52px;color:#e8c987;margin:8px 0 20px}
+#pw{width:100%;max-width:300px;padding:14px;border-radius:30px;border:1px solid #d9b77a;background:transparent;color:#f3e3c3;text-align:center;font-size:20px;letter-spacing:6px;outline:none}
+button{font-family:inherit}
+.btn{margin-top:18px;padding:12px 40px;border-radius:30px;border:1px solid #d9b77a;background:transparent;color:#f3e3c3;letter-spacing:4px;font-size:16px;cursor:pointer}
+.btn.fill{background:#5a0f26;color:#fff}
+#err{height:20px;color:#ff9aa8;margin-top:10px}
+#main{background:#f7efe6;color:#4a0e22}
+.wrap{width:100%;max-width:480px}
+.card{background:#fbf4e4;border:2px dotted #d9b77a;border-radius:14px;padding:30px 22px;text-align:center;margin-bottom:26px}
+.card h3{letter-spacing:4px;font-size:18px;margin:10px 0 16px}
+.card p{font-size:23px;line-height:1.5}
+.banner{background:#4a0e22;color:#f3e3c3;border-radius:14px;padding:18px;text-align:center;margin:10px 0}
+.banner b{display:block;letter-spacing:5px;font-size:16px}
+.banner i{font-size:18px;color:#e8c987}
+.sub{text-align:center;font-style:italic;margin:10px 0 16px;opacity:.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+.ph{background:#4a0e22;border-radius:12px;overflow:hidden;color:#f3e3c3;text-align:center}
+.ph img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#8a5a68}
+.ph span{display:block;padding:8px;font-style:italic;font-size:15px}
+.song{background:#5a0f26;border-radius:20px;padding:24px;text-align:center;color:#f3e3c3;margin-bottom:26px}
+.disc{width:150px;height:150px;border-radius:50%;margin:10px auto 16px;background:repeating-radial-gradient(#3a0a19 0 4px,#4d1023 4px 8px);display:flex;align-items:center;justify-content:center}
+.disc button{width:56px;height:56px;border-radius:50%;border:none;background:#fff3e8;color:#5a0f26;font-size:22px;cursor:pointer}
+video{width:100%;border-radius:14px;margin-bottom:26px;background:#000}
+.quote{text-align:center;font-family:'Dancing Script',cursive;font-size:30px;margin:10px 0}
+.msgbox{background:#fff;border:1px solid #e0cfa8;border-radius:14px;padding:30px;text-align:center;font-size:30px;margin:14px 0;cursor:pointer}
+#gear{position:fixed;top:12px;left:12px;z-index:50;width:42px;height:42px;border-radius:50%;border:1px solid #d9b77a;background:rgba(0,0,0,.35);color:#f3e3c3;font-size:20px;cursor:pointer}
+#panel{position:fixed;top:0;left:0;bottom:0;width:100%;max-width:380px;background:#fff;color:#222;z-index:60;padding:18px;overflow:auto;transform:translateX(-105%);transition:.25s;font-family:Arial,sans-serif}
+#panel.open{transform:none}
+#panel h2{margin:30px 0 12px;font-size:20px}
+#panel label{display:block;margin:12px 0 4px;font-size:13px;color:#555}
+#panel input,#panel textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+#panel textarea{min-height:70px}
+#panel .row{border-top:1px solid #eee;margin-top:10px;padding-top:6px}
+#close{position:absolute;top:10px;right:12px;border:none;background:none;font-size:26px;cursor:pointer}
+.save{width:100%;margin-top:18px;padding:12px;border:none;border-radius:10px;background:#5a0f26;color:#fff;font-size:16px;cursor:pointer}
+.hint{font-size:12px;color:#777;margin-top:4px}
+</style>
+</head>
+<body>
+
+<button id="gear" onclick="togglePanel()">⚙</button>
+
+<!-- لوحة الإعدادات -->
+<div id="panel">
+  <button id="close" onclick="togglePanel()">×</button>
+  <h2>الإعدادات</h2>
+  <label>كلمة السر</label><input id="s_password">
+  <label>عنوان صفحة القفل الصغير</label><input id="s_lockSmall">
+  <label>عنوان صفحة القفل الكبير</label><input id="s_lockBig">
+  <label>عنوان الرسالة</label><input id="s_letterTitle">
+  <label>نص الرسالة</label><textarea id="s_letterText"></textarea>
+  <label>عنوان قسم الصور</label><input id="s_photosTitle">
+  <label>الجملة تحت العنوان</label><input id="s_photosSub">
+
+  <div class="row"><b>الصورة 1</b>
+    <label>رابط الصورة أو اختر ملف</label><input id="s_p0u"><input type="file" accept="image/*" onchange="pickFile(this,'s_p0u')">
+    <label>التعليق</label><input id="s_p0c"></div>
+  <div class="row"><b>الصورة 2</b>
+    <label>رابط الصورة أو اختر ملف</label><input id="s_p1u"><input type="file" accept="image/*" onchange="pickFile(this,'s_p1u')">
+    <label>التعليق</label><input id="s_p1c"></div>
+  <div class="row"><b>الصورة 3</b>
+    <label>رابط الصورة أو اختر ملف</label><input id="s_p2u"><input type="file" accept="image/*" onchange="pickFile(this,'s_p2u')">
+    <label>التعليق</label><input id="s_p2c"></div>
+  <div class="row"><b>الصورة 4</b>
+    <label>رابط الصورة أو اختر ملف</label><input id="s_p3u"><input type="file" accept="image/*" onchange="pickFile(this,'s_p3u')">
+    <label>التعليق</label><input id="s_p3c"></div>
+
+  <div class="row"><b>الأغنية</b>
+    <label>اسم الأغنية</label><input id="s_songName">
+    <label>رابط الأغنية أو اختر ملف</label><input id="s_songUrl"><input type="file" accept="audio/*" onchange="pickFile(this,'s_songUrl')"></div>
+
+  <div class="row"><b>الفيديو</b>
+    <label>رابط الفيديو أو اختر ملف</label><input id="s_videoUrl"><input type="file" accept="video/*" onchange="pickFile(this,'s_videoUrl')">
+    <div class="hint">الملفات الكبيرة الأفضل ترفعها على موقع وتحط الرابط.</div></div>
+
+  <div class="row"><b>الجملة الأخيرة</b><input id="s_ending">
+    <label>الرسالة السرية</label><input id="s_secret"></div>
+
+  <button class="save" onclick="saveSettings()">حفظ</button>
+  <button class="save" style="background:#999" onclick="resetSettings()">إرجاع الافتراضي</button>
+</div>
+
+<!-- صفحة القفل -->
+<div id="lock" class="screen active">
+  <div class="envelope"></div>
+  <div class="small" id="t_lockSmall"></div>
+  <div class="script" id="t_lockBig"></div>
+  <div class="small" style="font-size:12px">Type the password to open it</div><br>
+  <input id="pw" type="password" placeholder="••••" onkeydown="if(event.key==='Enter')unlock()">
+  <button class="btn" onclick="unlock()">UNLOCK</button>
+  <div id="err"></div>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div id="main" class="screen">
+  <div class="wrap">
+    <div class="card">♥<h3 id="t_letterTitle"></h3><p id="t_letterText"></p></div>
+
+    <div class="banner"><b id="t_photosTitle"></b><i>all four of them</i></div>
+    <div class="sub" id="t_photosSub"></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="banner"><b>BEST SONG</b><i>press play</i></div>
+    <div class="song">
+      <div style="font-family:'Dancing Script',cursive;font-size:30px">Our Track</div>
+      <div class="disc"><button id="playBtn" onclick="toggleSong()">▶</button></div>
+      <div id="t_songName" style="font-family:'Dancing Script',cursive;font-size:26px"></div>
+      <audio id="audio"></audio>
+    </div>
+
+    <div class="banner"><b>BEST VIDEO</b><i>one clip</i></div>
+    <video id="video" controls playsinline></video>
+
+    <div class="quote" id="t_ending"></div>
+    <div class="sub">made with love ♥</div>
+
+    <div class="banner"><b>SECRET MESSAGE</b><i>tap to open</i></div>
+    <div class="msgbox" id="secretBox" onclick="revealSecret()">♥</div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS = {
+  password: "1234",
+  lockSmall: "A LITTLE SOMETHING",
+  lockBig: "just for you",
+  letterTitle: "TO MY FAVOURITE PERSON",
+  letterText: "I don't think words will ever be enough to explain how much you mean to me. You have a way of making everything feel better, even on my worst days. I'm so lucky to have you in my life, and I hope you always know how loved you are.",
+  photosTitle: "OUR PHOTOS",
+  photosSub: "four of them, and I could look at each one for hours.",
+  photos: [
+    {u:"",c:"cake and roses at midnight"},
+    {u:"",c:"just us in the lift mirror"},
+    {u:"",c:"golden hour by the sea"},
+    {u:"",c:"walking side by side"}
+  ],
+  songName: "your song here",
+  songUrl: "",
+  videoUrl: "",
+  ending: "I'd choose you again, and again.",
+  secret: "I love you"
+};
+
+let S = JSON.parse(localStorage.getItem('giftSettings') || 'null') || JSON.parse(JSON.stringify(DEFAULTS));
+const $ = id => document.getElementById(id);
+
+function render(){
+  $('t_lockSmall').textContent = S.lockSmall;
+  $('t_lockBig').textContent = S.lockBig;
+  $('t_letterTitle').textContent = S.letterTitle;
+  $('t_letterText').textContent = S.letterText;
+  $('t_photosTitle').textContent = S.photosTitle;
+  $('t_photosSub').textContent = S.photosSub;
+  $('t_songName').textContent = S.songName;
+  $('t_ending').textContent = S.ending;
+  $('grid').innerHTML = S.photos.map(p =>
+    '<div class="ph"><img src="'+(p.u||'')+'" alt=""><span>'+p.c+'</span></div>').join('');
+  $('audio').src = S.songUrl || '';
+  $('video').src = S.videoUrl || '';
+}
+
+function fillPanel(){
+  ['password','lockSmall','lockBig','letterTitle','letterText','photosTitle','photosSub','songName','songUrl','videoUrl','ending','secret']
+    .forEach(k => $('s_'+k).value = S[k]);
+  S.photos.forEach((p,i) => { $('s_p'+i+'u').value = p.u; $('s_p'+i+'c').value = p.c; });
+}
+
+function saveSettings(){
+  ['password','lockSmall','lockBig','letterTitle','letterText','photosTitle','photosSub','songName','songUrl','videoUrl','ending','secret']
+    .forEach(k => S[k] = $('s_'+k).value);
+  S.photos = [0,1,2,3].map(i => ({u:$('s_p'+i+'u').value, c:$('s_p'+i+'c').value}));
+  try { localStorage.setItem('giftSettings', JSON.stringify(S)); }
+  catch(e){ alert('الملفات كبيرة. استخدم روابط بدل الرفع.'); }
+  render(); togglePanel();
+}
+
+function resetSettings(){
+  if(!confirm('إرجاع كل شيء للافتراضي؟')) return;
+  localStorage.removeItem('giftSettings');
+  S = JSON.parse(JSON.stringify(DEFAULTS));
+  render(); fillPanel();
+}
+
+function pickFile(input, targetId){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { $(targetId).value = r.result; };
+  r.readAsDataURL(f);
+}
+
+function togglePanel(){ fillPanel(); $('panel').classList.toggle('open'); }
+
+function unlock(){
+  if($('pw').value === S.password){
+    $('lock').classList.remove('active');
+    $('main').classList.add('active');
+    $('err').textContent = '';
+  } else {
+    $('err').textContent = 'Wrong password';
+    $('pw').value = '';
+  }
+}
+
+function toggleSong(){
+  const a = $('audio');
+  if(a.paused){ a.play(); $('playBtn').textContent = '❚❚'; }
+  else { a.pause(); $('playBtn').textContent = '▶'; }
+}
+
+function revealSecret(){ $('secretBox').textContent = S.secret; }
+
+render();
+</script>
+</body>
+</html>
